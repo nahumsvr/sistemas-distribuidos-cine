@@ -36,9 +36,9 @@ export function MovieCard({ movie }: MovieCardProps) {
       <p className="movie-synopsis">{movie.synopsis}</p>
 
       <footer className="movie-card-footer">
-        <span className="movie-cta" aria-hidden="true">
-          Ver funciones →
-        </span>
+        <Link to={`/movies/${movie.id}`} className="btn btn-primary movie-cta">
+          Ver funciones
+        </Link>
       </footer>
     </article>
   );
