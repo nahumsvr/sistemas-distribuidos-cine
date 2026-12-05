@@ -28,7 +28,7 @@ flowchart LR
     B -->|SQL| D[(db<br/>PostgreSQL + volumen)]
 ```
 
-Cada servicio corre en su propio contenedor dentro de una red de Docker Compose. La base de datos no expone puertos al host. Los detalles y las decisiones de diseño están en [`docs/arquitectura.md`](docs/arquitectura.md).
+Cada servicio corre en su propio contenedor dentro de una red de Docker Compose. La base de datos no expone puertos al host.
 
 ## Inicio rápido
 
@@ -49,8 +49,6 @@ Usuarios de prueba (los crea el seed; cámbialos fuera de desarrollo):
 | Administrador | `admin@cine.local` | `Admin123!` |
 | Usuario | `user@cine.local` | `User123!` |
 
-La guía completa está en [`docs/manual-instalacion.md`](docs/manual-instalacion.md).
-
 ## Estructura del repositorio
 
 ```
@@ -63,16 +61,6 @@ La guía completa está en [`docs/manual-instalacion.md`](docs/manual-instalacio
 ├── CHANGELOG.md
 └── README.md
 ```
-
-## Documentación
-
-| Documento | Contenido |
-|---|---|
-| [Arquitectura](docs/arquitectura.md) | Contenedores, capas, flujo de una reserva, seguridad y decisiones (ADRs) |
-| [API](docs/api.md) | Endpoints, payloads y códigos de error |
-| [Base de datos](docs/base-de-datos.md) | Diagrama entidad-relación y restricciones |
-| [Manual de instalación](docs/manual-instalacion.md) | Requisitos, variables de entorno, ejecución y solución de problemas |
-| [Manual de uso](docs/manual-uso.md) | Cómo reservar, modificar, cancelar y administrar |
 
 ## Desarrollo
 
