@@ -58,7 +58,6 @@ La guía completa está en [`docs/manual-instalacion.md`](docs/manual-instalacio
 ├── backend/            # API en Go (cmd/ + internal/{config,domain,service,store,httpapi,migrations})
 ├── frontend/           # SPA en React (src/features/* + src/shared/*)
 ├── docs/               # Documentación del sistema
-├── odd/tasks/          # Lista de tareas y bitácora del proyecto
 ├── docker-compose.yml
 ├── .env.example
 ├── CHANGELOG.md
@@ -74,7 +73,6 @@ La guía completa está en [`docs/manual-instalacion.md`](docs/manual-instalacio
 | [Base de datos](docs/base-de-datos.md) | Diagrama entidad-relación y restricciones |
 | [Manual de instalación](docs/manual-instalacion.md) | Requisitos, variables de entorno, ejecución y solución de problemas |
 | [Manual de uso](docs/manual-uso.md) | Cómo reservar, modificar, cancelar y administrar |
-| [Tareas](odd/tasks/sistema-reservas-cine.md) | Requisitos, reparto de tareas y bitácora |
 
 ## Desarrollo
 

@@ -89,10 +89,6 @@ func (r *CatalogRepo) FindShowtime(ctx context.Context, id int64) (domain.Showti
 	return s, err
 }
 
-// availabilitySQL answers the whole seat map in ONE query: every seat of the
-// showtime's auditorium, flagged as taken when a reservation_seats row exists
-// for (showtime, seat). Cancelling deletes those rows, so cancelled seats show
-// up as free. Served by uq_reservation_seats_showtime_seat.
 const availabilitySQL = `
 	SELECT se.id, se.row_label, se.number,
 	       NOT EXISTS (

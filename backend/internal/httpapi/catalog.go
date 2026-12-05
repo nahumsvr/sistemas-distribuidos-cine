@@ -49,8 +49,6 @@ func toShowtimeJSON(s domain.Showtime) showtimeJSON {
 	return showtimeJSON{ID: s.ID, MovieID: s.MovieID, Auditorium: s.Auditorium, StartsAt: s.StartsAt.UTC(), PriceCents: s.PriceCents}
 }
 
-// pathID parses a positive integer path parameter. On failure it writes the
-// 400 response and returns false.
 func pathID(w http.ResponseWriter, r *http.Request) (int64, bool) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil || id <= 0 {
@@ -67,7 +65,7 @@ func listMoviesHandler(svc CatalogService, logger *slog.Logger) http.HandlerFunc
 			writeServiceError(w, logger, err)
 			return
 		}
-		out := make([]movieJSON, 0, len(movies)) // non-nil: "[]", never "null"
+		out := make([]movieJSON, 0, len(movies)) // no nulo: "[]", nunca "null"
 		for _, m := range movies {
 			out = append(out, toMovieJSON(m))
 		}

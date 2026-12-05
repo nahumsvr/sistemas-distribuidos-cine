@@ -10,7 +10,6 @@ import (
 	"proyecto-cine/backend/internal/service"
 )
 
-// Integration test against a real PostgreSQL instance (see testDatabaseURL).
 func TestAdminRepo_MoviesShowtimesAndReservationProtection(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
@@ -29,7 +28,6 @@ func TestAdminRepo_MoviesShowtimesAndReservationProtection(t *testing.T) {
 	catalogRepo := NewCatalogRepo(pool)
 	resSvc := service.NewReservationService(NewReservationRepo(pool))
 
-	// Create a disposable user for active/cancelled reservation checks.
 	var userID int64
 	email := "admin-test-" + time.Now().Format("150405.000000") + "@mail.com"
 	if err := pool.QueryRow(ctx,
@@ -46,7 +44,6 @@ func TestAdminRepo_MoviesShowtimesAndReservationProtection(t *testing.T) {
 		t.Fatalf("ListAuditoriums = %+v, %v; want >= 2", auditoriums, err)
 	}
 
-	// 1. Create and update a movie.
 	mov, err := adminSvc.CreateMovie(ctx, service.MovieInput{
 		Title:       "Admin Integration Movie",
 		Synopsis:    "Test synopsis.",
@@ -73,7 +70,6 @@ func TestAdminRepo_MoviesShowtimesAndReservationProtection(t *testing.T) {
 		t.Fatalf("UpdateMovie: %+v, %v", mov, err)
 	}
 
-	// 2. Create showtime with invalid FK -> ErrNotFound.
 	future := time.Now().Add(48 * time.Hour).UTC().Truncate(time.Second)
 	if _, err := adminSvc.CreateShowtime(ctx, service.ShowtimeInput{
 		MovieID: 999999, AuditoriumID: auditoriums[0].ID, StartsAt: future, PriceCents: 7000,
@@ -81,7 +77,6 @@ func TestAdminRepo_MoviesShowtimesAndReservationProtection(t *testing.T) {
 		t.Fatalf("unknown movieId err = %v, want ErrNotFound", err)
 	}
 
-	// 3. Create valid showtime and book a seat.
 	st, err := adminSvc.CreateShowtime(ctx, service.ShowtimeInput{
 		MovieID: mov.ID, AuditoriumID: auditoriums[0].ID, StartsAt: future, PriceCents: 7500,
 	})
@@ -100,11 +95,6 @@ func TestAdminRepo_MoviesShowtimesAndReservationProtection(t *testing.T) {
 		t.Fatalf("Create reservation: %v", err)
 	}
 
-	// 4. While active reservation exists:
-	//    - cannot delete showtime (409)
-	//    - cannot delete movie (409)
-	//    - cannot change auditorium (409)
-	//    - CAN update price/time in the same auditorium
 	if err := adminSvc.DeleteShowtime(ctx, st.ID); !errors.Is(err, domain.ErrHasActiveReservations) {
 		t.Errorf("DeleteShowtime with active res = %v, want ErrHasActiveReservations", err)
 	}
@@ -123,7 +113,6 @@ func TestAdminRepo_MoviesShowtimesAndReservationProtection(t *testing.T) {
 		t.Fatalf("UpdateShowtime price in same auditorium = %+v, %v", st, err)
 	}
 
-	// 5. After cancelling the reservation, deleting showtime succeeds cleanly.
 	if err := resSvc.Cancel(ctx, userID, res.ID); err != nil {
 		t.Fatalf("Cancel reservation: %v", err)
 	}
@@ -131,7 +120,6 @@ func TestAdminRepo_MoviesShowtimesAndReservationProtection(t *testing.T) {
 		t.Fatalf("DeleteShowtime after cancel: %v", err)
 	}
 
-	// 6. Create another showtime with a cancelled reservation and delete the movie cleanly.
 	st2, err := adminSvc.CreateShowtime(ctx, service.ShowtimeInput{
 		MovieID: mov.ID, AuditoriumID: auditoriums[1].ID, StartsAt: future.Add(2 * time.Hour), PriceCents: 8000,
 	})

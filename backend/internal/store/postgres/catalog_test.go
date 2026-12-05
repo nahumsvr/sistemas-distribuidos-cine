@@ -9,7 +9,6 @@ import (
 	"proyecto-cine/backend/internal/domain"
 )
 
-// Integration test against the seeded database (see testDatabaseURL).
 func TestCatalogRepo_Seeded(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
@@ -32,7 +31,6 @@ func TestCatalogRepo_Seeded(t *testing.T) {
 		t.Errorf("FindMovie(0) err = %v, want ErrNotFound", err)
 	}
 
-	// Only future showtimes, ascending, with the auditorium name joined in.
 	now := time.Now()
 	showtimes, err := repo.UpcomingShowtimes(ctx, movies[0].ID, now)
 	if err != nil {
@@ -70,8 +68,6 @@ func TestCatalogRepo_SeatAvailabilityFollowsReservations(t *testing.T) {
 	}
 	repo := NewCatalogRepo(pool)
 
-	// Work inside a transaction that is always rolled back, so the shared
-	// test database is left untouched.
 	tx, err := pool.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -113,8 +109,6 @@ func TestCatalogRepo_SeatAvailabilityFollowsReservations(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// The repo reads through the pool, not the tx: it cannot see uncommitted
-	// rows. Re-run the same availability query inside the tx to check the SQL.
 	rows, err := tx.Query(ctx, availabilitySQL, showtimeID)
 	if err != nil {
 		t.Fatal(err)

@@ -11,7 +11,6 @@ import (
 	"proyecto-cine/backend/internal/service"
 )
 
-// Integration test against a real PostgreSQL instance (see testDatabaseURL).
 func TestReservationRepo_EndToEndAndConcurrency(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
@@ -25,7 +24,6 @@ func TestReservationRepo_EndToEndAndConcurrency(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Create two disposable users and pick a future showtime with its seats.
 	suffix := time.Now().Format("150405.000000")
 	var u1, u2 int64
 	if err := pool.QueryRow(ctx,
@@ -58,7 +56,6 @@ func TestReservationRepo_EndToEndAndConcurrency(t *testing.T) {
 
 	svc := service.NewReservationService(NewReservationRepo(pool))
 
-	// 1. Create reservation with 2 seats.
 	res, err := svc.Create(ctx, u1, service.CreateReservationInput{
 		ShowtimeID: showtimeID,
 		SeatIDs:    []int64{allSeats[1].ID, allSeats[0].ID},
@@ -70,7 +67,6 @@ func TestReservationRepo_EndToEndAndConcurrency(t *testing.T) {
 		t.Fatalf("unexpected created reservation: %+v", res)
 	}
 
-	// 2. List & Get return the reservation with seats ordered.
 	listed, err := svc.List(ctx, u1)
 	if err != nil || len(listed) != 1 || len(listed[0].Seats) != 2 {
 		t.Fatalf("List: %+v, %v", listed, err)
@@ -80,7 +76,6 @@ func TestReservationRepo_EndToEndAndConcurrency(t *testing.T) {
 		t.Fatalf("Get: %+v, %v", fetched, err)
 	}
 
-	// 3. User 2 reserves seat[2]; user 1 tries to update to [seat[1], seat[2]] -> 409 and rollback.
 	res2, err := svc.Create(ctx, u2, service.CreateReservationInput{
 		ShowtimeID: showtimeID,
 		SeatIDs:    []int64{allSeats[2].ID},
@@ -91,19 +86,16 @@ func TestReservationRepo_EndToEndAndConcurrency(t *testing.T) {
 	if _, err := svc.UpdateSeats(ctx, u1, res.ID, []int64{allSeats[1].ID, allSeats[2].ID}); !errors.Is(err, domain.ErrSeatTaken) {
 		t.Fatalf("conflicting UpdateSeats err = %v, want ErrSeatTaken", err)
 	}
-	// Rollback preserved user 1's original seats [0, 1].
 	afterRollback, err := svc.Get(ctx, u1, res.ID)
 	if err != nil || len(afterRollback.Seats) != 2 || afterRollback.Seats[0].ID != allSeats[0].ID || afterRollback.Seats[1].ID != allSeats[1].ID {
 		t.Fatalf("seats after failed update = %+v, %v", afterRollback.Seats, err)
 	}
 
-	// 4. Valid overlapping update [0, 1] -> [1, 3].
 	updated, err := svc.UpdateSeats(ctx, u1, res.ID, []int64{allSeats[1].ID, allSeats[3].ID})
 	if err != nil || len(updated.Seats) != 2 || updated.Seats[0].ID != allSeats[1].ID || updated.Seats[1].ID != allSeats[3].ID {
 		t.Fatalf("UpdateSeats: %+v, %v", updated, err)
 	}
 
-	// 5. Cancel frees seats in CatalogRepo.SeatsWithAvailability while preserving history.
 	if err := svc.Cancel(ctx, u1, res.ID); err != nil {
 		t.Fatalf("Cancel: %v", err)
 	}
@@ -125,8 +117,6 @@ func TestReservationRepo_EndToEndAndConcurrency(t *testing.T) {
 	}
 	_ = svc.Cancel(ctx, u2, res2.ID)
 
-	// 6. Concurrent double-booking: 8 goroutines race for the exact same seat;
-	// PostgreSQL UNIQUE (showtime_id, seat_id) must allow exactly 1 and reject 7.
 	const workers = 8
 	targetSeat := allSeats[4].ID
 	errs := make(chan error, workers)

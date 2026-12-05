@@ -20,7 +20,6 @@ func newTokens() *Tokens {
 	return t
 }
 
-// sign builds a token by hand to simulate tampered or foreign tokens.
 func sign(t *testing.T, method jwt.SigningMethod, key any, c claims) string {
 	t.Helper()
 	s, err := jwt.NewWithClaims(method, c).SignedString(key)
@@ -98,8 +97,6 @@ func TestParse_RejectsTamperedOrForeignTokens(t *testing.T) {
 		})
 	}
 
-	// Sanity check: the hand-built valid token IS accepted, so the cases above
-	// fail for the reason they name and not because sign() is broken.
 	if c, err := tokens.Parse(sign(t, jwt.SigningMethodHS256, secret, validClaims())); err != nil || strconv.FormatInt(c.UserID, 10) != "7" {
 		t.Fatalf("valid hand-built token rejected: %v", err)
 	}

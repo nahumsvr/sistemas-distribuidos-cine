@@ -11,13 +11,11 @@ import (
 	"golang.org/x/time/rate"
 )
 
-// RateLimit is a token bucket: one request every Every, bursts up to Burst.
 type RateLimit struct {
 	Every time.Duration
 	Burst int
 }
 
-// DefaultAuthRateLimit allows ~5 login/register attempts per minute per IP.
 var DefaultAuthRateLimit = RateLimit{Every: 12 * time.Second, Burst: 5}
 
 type visitor struct {
@@ -25,8 +23,6 @@ type visitor struct {
 	lastSeen time.Time
 }
 
-// ipLimiter keeps one bucket per client IP, in memory. Good enough for a
-// single API instance; several instances would need a shared store (Redis).
 type ipLimiter struct {
 	cfg       RateLimit
 	mu        sync.Mutex
@@ -67,9 +63,6 @@ func (l *ipLimiter) reserve(ip string) (ok bool, retryAfter time.Duration) {
 	return true, 0
 }
 
-// clientIP uses the TCP peer address. X-Forwarded-For is ignored on purpose:
-// there is no trusted proxy in front of the API, so that header is
-// client-controlled and would let attackers bypass the limit.
 func clientIP(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {

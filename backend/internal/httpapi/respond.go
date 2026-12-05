@@ -5,8 +5,6 @@ import (
 	"net/http"
 )
 
-// errorBody is the single error shape returned by the API:
-// {"error": {"code": "SEAT_TAKEN", "message": "..."}}
 type errorBody struct {
 	Error struct {
 		Code    string `json:"code"`
@@ -20,8 +18,8 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// writeError sends a client-safe error. Never pass internal error text as
-// message: log it instead and send a generic description.
+// writeError envía un error seguro para el cliente. Nunca pases texto de errores
+// internos como mensaje: regístralo en el log y envía una descripción genérica.
 func writeError(w http.ResponseWriter, status int, code, message string) {
 	var body errorBody
 	body.Error.Code = code

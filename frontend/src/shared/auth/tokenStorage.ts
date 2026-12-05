@@ -11,8 +11,8 @@ function notify(token: string | null): void {
 }
 
 /**
- * Single point of access for the JWT stored in localStorage (see ADR-001).
- * No other module should read or write auth tokens in localStorage directly.
+ * Único punto de acceso al JWT guardado en localStorage (ver ADR-001).
+ * Ningún otro módulo debe leer ni escribir tokens en localStorage.
  */
 export const tokenStorage = {
   get(): string | null {

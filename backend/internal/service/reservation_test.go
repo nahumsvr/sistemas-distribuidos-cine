@@ -23,7 +23,7 @@ type memReservationRepo struct {
 	showtimes    map[int64]domain.ReservationShowtime
 	auditoriums  map[int64][]domain.ReservedSeat
 	reservations map[int64]domain.Reservation
-	taken        map[seatKey]int64 // (showtime, seat) -> reservationID
+	taken        map[seatKey]int64
 }
 
 func newMemReservationRepo() *memReservationRepo {
@@ -100,8 +100,6 @@ func (m *memReservationRepo) FindByID(_ context.Context, id int64) (domain.Reser
 	return r, nil
 }
 
-// WithTx executes fn against a snapshot and commits only when fn returns nil,
-// mirroring PostgreSQL rollback semantics in unit tests.
 func (m *memReservationRepo) WithTx(_ context.Context, fn func(ReservationTx) error) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -307,7 +305,6 @@ func TestReservationService_Create(t *testing.T) {
 		if _, err := svc.Create(context.Background(), 2, CreateReservationInput{ShowtimeID: 11, SeatIDs: []int64{1, 2}}); !errors.Is(err, domain.ErrSeatTaken) {
 			t.Fatalf("err = %v, want ErrSeatTaken", err)
 		}
-		// Seat 1 must still be free because user 2's transaction rolled back.
 		if _, busy := repo.taken[seatKey{showtimeID: 11, seatID: 1}]; busy {
 			t.Fatal("seat 1 should not remain taken after rollback")
 		}
@@ -360,7 +357,6 @@ func TestReservationService_UpdateSeats(t *testing.T) {
 		if len(updated.Seats) != 3 || updated.TotalCents != 24000 {
 			t.Fatalf("updated = %+v", updated)
 		}
-		// Seat 1 was released so user 2 can reserve it now.
 		if _, err := svc.Create(context.Background(), 2, CreateReservationInput{ShowtimeID: 11, SeatIDs: []int64{1}}); err != nil {
 			t.Fatalf("old seat 1 should be free: %v", err)
 		}
@@ -438,11 +434,9 @@ func TestReservationService_Cancel(t *testing.T) {
 		if err != nil || got.Status != domain.ReservationCancelled || len(got.Seats) != 0 || got.TotalCents != 0 {
 			t.Fatalf("after cancel = %+v, %v", got, err)
 		}
-		// Second cancel before startsAt is idempotent.
 		if err := svc.Cancel(context.Background(), 1, r.ID); err != nil {
 			t.Fatalf("second Cancel: %v", err)
 		}
-		// Released seats can now be booked by someone else.
 		if _, err := svc.Create(context.Background(), 2, CreateReservationInput{ShowtimeID: 11, SeatIDs: []int64{1, 2}}); err != nil {
 			t.Fatalf("seats should be free after cancel: %v", err)
 		}

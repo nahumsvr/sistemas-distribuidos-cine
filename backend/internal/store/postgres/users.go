@@ -47,7 +47,6 @@ func (r *UserRepo) Create(ctx context.Context, u domain.User) (domain.User, erro
 	return created, nil
 }
 
-// FindByEmail is case-insensitive because the column is CITEXT.
 func (r *UserRepo) FindByEmail(ctx context.Context, email string) (domain.User, error) {
 	return scanUser(r.pool.QueryRow(ctx, `SELECT `+userColumns+` FROM users WHERE email = $1`, email))
 }

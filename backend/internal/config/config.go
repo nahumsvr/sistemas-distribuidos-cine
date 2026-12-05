@@ -1,5 +1,5 @@
-// Package config loads and validates the API configuration from environment
-// variables. The app fails fast at startup if something required is missing.
+// Paquete config carga y valida la configuración desde variables de entorno.
+// La app falla al arrancar si falta algo obligatorio.
 package config
 
 import (
@@ -18,8 +18,6 @@ type Config struct {
 	JWTTTL         time.Duration
 }
 
-// Load reads the configuration using getenv (os.Getenv in production; a map in
-// tests). Errors name the offending variable but never include secret values.
 func Load(getenv func(string) string) (Config, error) {
 	cfg := Config{
 		DatabaseURL:    getenv("DATABASE_URL"),

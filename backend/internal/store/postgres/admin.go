@@ -64,8 +64,6 @@ func (r *AdminRepo) UpdateMovie(ctx context.Context, m domain.Movie) (domain.Mov
 	return updated, nil
 }
 
-// DeleteMovie deletes a movie and its unused showtimes inside a transaction.
-// Any showtime with active reservations aborts with ErrHasActiveReservations.
 func (r *AdminRepo) DeleteMovie(ctx context.Context, id int64) error {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
@@ -95,8 +93,6 @@ func (r *AdminRepo) DeleteMovie(ctx context.Context, id int64) error {
 		return domain.ErrHasActiveReservations
 	}
 
-	// Remove historical cancelled reservations before deleting showtimes so
-	// reservations.showtime_id ON DELETE RESTRICT succeeds cleanly.
 	if _, err := tx.Exec(ctx, `
 		DELETE FROM reservations
 		WHERE status = 'cancelled'
@@ -151,9 +147,6 @@ func (r *AdminRepo) CreateShowtime(ctx context.Context, s domain.Showtime) (doma
 	return created, nil
 }
 
-// UpdateShowtime updates a showtime inside a transaction. Changing the
-// auditorium is rejected with ErrHasActiveReservations if active reservations
-// already reference seats in the current auditorium.
 func (r *AdminRepo) UpdateShowtime(ctx context.Context, s domain.Showtime) (domain.Showtime, error) {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
@@ -208,8 +201,6 @@ func (r *AdminRepo) UpdateShowtime(ctx context.Context, s domain.Showtime) (doma
 	return updated, nil
 }
 
-// DeleteShowtime deletes a showtime inside a transaction, failing with
-// ErrHasActiveReservations if any active reservation exists.
 func (r *AdminRepo) DeleteShowtime(ctx context.Context, id int64) error {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {

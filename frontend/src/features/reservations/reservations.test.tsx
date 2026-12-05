@@ -76,7 +76,6 @@ const SHOWTIME_SEATS: ShowtimeSeatsResponse = {
     startsAt: '2099-12-05T20:00:00Z',
     priceCents: 8000,
   },
-  // Seats 1 and 3 belong to reservation #15; seat 2 belongs to someone else.
   seats: makeSeats(12, [1, 2, 3]),
 };
 
@@ -220,7 +219,6 @@ describe('ReservationsPage (Mis reservas)', () => {
     await user.click(await screen.findByRole('button', { name: 'Modificar asientos' }));
 
     const dialog = await screen.findByRole('dialog');
-    // User's own seats (A1, A3) are pre-selected and enabled; A2 (other user) is disabled.
     const seatA1 = await within(dialog).findByRole('button', {
       name: 'Asiento A1, seleccionado',
     });
@@ -229,7 +227,6 @@ describe('ReservationsPage (Mis reservas)', () => {
       within(dialog).getByRole('button', { name: 'Asiento A2, ocupado' }),
     ).toBeDisabled();
 
-    // Deselect A1 and select A4 -> triggers 409 on first save.
     await user.click(seatA1);
     await user.click(within(dialog).getByRole('button', { name: 'Asiento A4, disponible' }));
     await user.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
@@ -243,7 +240,6 @@ describe('ReservationsPage (Mis reservas)', () => {
       ).toBeDisabled();
     });
 
-    // Select A5 and save successfully.
     await user.click(within(dialog).getByRole('button', { name: 'Asiento A5, disponible' }));
     await user.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
 

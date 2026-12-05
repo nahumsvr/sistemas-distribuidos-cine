@@ -470,7 +470,7 @@
     font-weight: 700;
   }
 
-  /* ---- Movies catalog ---- */
+  /* ---- Catálogo de películas ---- */
   .movies-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
@@ -566,7 +566,7 @@
     font-size: 0.9375rem;
   }
 
-  /* ---- Movie detail & showtimes ---- */
+  /* ---- Detalle de película y funciones ---- */
   .movie-detail-header {
     display: grid;
     gap: var(--space-4);
@@ -654,7 +654,7 @@
     font-weight: 600;
   }
 
-  /* ---- Seat map & booking summary ---- */
+  /* ---- Mapa de asientos y resumen de reserva ---- */
   .showtime-header {
     display: grid;
     gap: var(--space-2);
@@ -851,7 +851,7 @@
     gap: var(--space-2);
   }
 
-  /* ---- Admin panel ---- */
+  /* ---- Panel de administración ---- */
   .admin-grid {
     display: grid;
     gap: var(--space-6);
@@ -955,7 +955,7 @@
     justify-content: flex-end;
   }
 
-  /* ---- Reservations & modal dialogs ---- */
+  /* ---- Reservas y diálogos modales ---- */
   .reservations-header {
     display: flex;
     flex-wrap: wrap;

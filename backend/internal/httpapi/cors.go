@@ -2,8 +2,8 @@ package httpapi
 
 import "net/http"
 
-// CORS allows exactly one origin (the frontend). No credentials are allowed:
-// the token travels in the Authorization header, not in cookies (ADR-001).
+// CORS permite exactamente un origen (el frontend) y no admite credenciales:
+// el token viaja en el header Authorization, no en cookies (ADR-001).
 func CORS(allowedOrigin string) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

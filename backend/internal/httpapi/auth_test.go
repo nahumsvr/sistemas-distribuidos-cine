@@ -87,8 +87,6 @@ func TestRegister(t *testing.T) {
 
 	t.Run("content type must be JSON", func(t *testing.T) {
 		h, _ := newTestRouter(t)
-		// text/plain is a CORS "simple request": other sites could send it
-		// from a browser without a preflight, so it must be rejected.
 		for _, ct := range []string{"text/plain", "application/x-www-form-urlencoded", ""} {
 			rec := request(t, h, "POST", "/api/auth/register", anaJSON, map[string]string{"Content-Type": ct})
 			if rec.Code != http.StatusUnsupportedMediaType || decodeError(t, rec).Error.Code != "UNSUPPORTED_MEDIA_TYPE" {
@@ -154,7 +152,7 @@ func TestMe(t *testing.T) {
 
 	expired := auth.NewTokens(testSecret, time.Nanosecond)
 	expiredTok, _ := expired.Issue(domain.User{ID: 1, Role: domain.RoleUser})
-	time.Sleep(1100 * time.Millisecond) // exp has second precision; make sure it is in the past
+	time.Sleep(1100 * time.Millisecond) // exp tiene precisión de segundos: asegura que ya expiró
 	ghostTok, _ := deps.tokens.Issue(domain.User{ID: 999, Role: domain.RoleUser})
 
 	unauthorized := map[string]map[string]string{
@@ -249,7 +247,6 @@ func TestAuthRateLimit(t *testing.T) {
 	if rec := fromIP("10.0.0.2"); rec.Code == http.StatusTooManyRequests {
 		t.Error("another IP must not be limited")
 	}
-	// Spoofed forwarding headers must not bypass the limit (there is no proxy).
 	req := httptest.NewRequest("POST", "/api/auth/login", strings.NewReader(login))
 	req.RemoteAddr = "10.0.0.1:5555"
 	req.Header.Set("X-Forwarded-For", "1.2.3.4")
@@ -258,7 +255,6 @@ func TestAuthRateLimit(t *testing.T) {
 	if rec.Code != http.StatusTooManyRequests {
 		t.Error("X-Forwarded-For must not reset the limit")
 	}
-	// Non-auth routes are not limited.
 	for range 5 {
 		if rec := do(t, h, "GET", "/api/healthz"); rec.Code != http.StatusOK {
 			t.Fatalf("healthz limited: %d", rec.Code)

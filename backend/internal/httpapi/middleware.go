@@ -9,7 +9,6 @@ import (
 
 type Middleware func(http.Handler) http.Handler
 
-// chain applies middlewares so the first one listed is the outermost.
 func chain(h http.Handler, mws ...Middleware) http.Handler {
 	for i := len(mws) - 1; i >= 0; i-- {
 		h = mws[i](h)
@@ -17,8 +16,6 @@ func chain(h http.Handler, mws ...Middleware) http.Handler {
 	return h
 }
 
-// Recover turns a panic into a JSON 500 and logs the stack trace, so one bad
-// request never takes the whole server down.
 func Recover(logger *slog.Logger) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -36,8 +33,6 @@ func Recover(logger *slog.Logger) Middleware {
 	}
 }
 
-// SecurityHeaders sets defensive headers. The API only returns JSON, so its
-// CSP forbids loading anything and being framed.
 func SecurityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
@@ -59,7 +54,6 @@ func (r *statusRecorder) WriteHeader(code int) {
 	r.ResponseWriter.WriteHeader(code)
 }
 
-// RequestLogger logs one line per request: method, path, status and duration.
 func RequestLogger(logger *slog.Logger) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

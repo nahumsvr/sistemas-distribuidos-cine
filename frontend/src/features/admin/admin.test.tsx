@@ -129,7 +129,6 @@ describe('Admin movies and showtimes CRUD', () => {
 
     expect(await screen.findByText('Dune: Part Two')).toBeInTheDocument();
 
-    // Open create form and trigger validation errors.
     await user.click(screen.getByRole('button', { name: 'Nueva película' }));
     await user.click(screen.getByRole('button', { name: 'Guardar película' }));
 
@@ -137,7 +136,6 @@ describe('Admin movies and showtimes CRUD', () => {
     expect(titleInput).toHaveFocus();
     expect(titleInput).toHaveAttribute('aria-invalid', 'true');
 
-    // Fill valid movie and submit.
     await user.type(titleInput, 'Interestelar');
     await user.type(screen.getByLabelText(/Duración/), '169');
     await user.type(screen.getByLabelText('Clasificación'), 'B');
@@ -147,7 +145,6 @@ describe('Admin movies and showtimes CRUD', () => {
     expect(await screen.findByText('Película "Interestelar" creada.')).toBeInTheDocument();
     expect(screen.getByText('Interestelar')).toBeInTheDocument();
 
-    // Edit the created movie.
     await user.click(screen.getByRole('button', { name: 'Editar Interestelar' }));
     const editTitleInput = screen.getByLabelText(/Título/);
     await user.clear(editTitleInput);
@@ -158,7 +155,6 @@ describe('Admin movies and showtimes CRUD', () => {
       await screen.findByText('Película "Interstellar (IMAX)" actualizada.'),
     ).toBeInTheDocument();
 
-    // Attempt delete when 409 HAS_ACTIVE_RESERVATIONS occurs.
     await user.click(screen.getByRole('button', { name: 'Eliminar Interstellar (IMAX)' }));
     const dialog = screen.getByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
@@ -168,7 +164,6 @@ describe('Admin movies and showtimes CRUD', () => {
     );
     expect(screen.getByText('Interstellar (IMAX)')).toBeInTheDocument();
 
-    // Retry delete when no active reservations exist.
     deleteBlocked = false;
     await user.click(screen.getByRole('button', { name: 'Eliminar Interstellar (IMAX)' }));
     const dialogRetry = screen.getByRole('dialog');
@@ -252,7 +247,6 @@ describe('Admin movies and showtimes CRUD', () => {
       await screen.findByRole('heading', { level: 2, name: 'Funciones de Dune: Part Two' }),
     ).toBeInTheDocument();
 
-    // Open create showtime form.
     await user.click(screen.getByRole('button', { name: 'Nueva función' }));
     await user.selectOptions(screen.getByLabelText(/Sala/), '2');
     await user.type(screen.getByLabelText(/Fecha y hora/), '2027-02-10T20:30');
@@ -264,7 +258,6 @@ describe('Admin movies and showtimes CRUD', () => {
     expect(await screen.findByText('Función creada.')).toBeInTheDocument();
     expect(screen.getByText(/Sala 2/)).toBeInTheDocument();
 
-    // Edit the created showtime.
     const editButtons = screen.getAllByRole('button', { name: /Editar función/ });
     await user.click(editButtons[1]);
     const editPriceInput = screen.getByLabelText(/Precio/);
@@ -275,7 +268,6 @@ describe('Admin movies and showtimes CRUD', () => {
     expect(await screen.findByText('Función actualizada.')).toBeInTheDocument();
     expect(screen.getByText(/110\.00/)).toBeInTheDocument();
 
-    // Delete the created showtime.
     const deleteButtons = screen.getAllByRole('button', { name: /Eliminar función/ });
     await user.click(deleteButtons[1]);
     const dialog = screen.getByRole('dialog');

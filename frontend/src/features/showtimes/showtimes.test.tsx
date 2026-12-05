@@ -96,7 +96,6 @@ describe('Showtime seat map and reservation creation', () => {
     const seatA2 = screen.getByRole('button', { name: 'Asiento A2, ocupado' });
     expect(seatA2).toBeDisabled();
 
-    // Select 10 available seats (A1, A3..A6, B1..B5).
     const availableCodes = ['A1', 'A3', 'A4', 'A5', 'A6', 'B1', 'B2', 'B3', 'B4', 'B5'];
     for (const code of availableCodes) {
       await user.click(screen.getByRole('button', { name: `Asiento ${code}, disponible` }));
@@ -105,13 +104,11 @@ describe('Showtime seat map and reservation creation', () => {
     expect(screen.getByText('10 de 10')).toBeInTheDocument();
     expect(screen.getByText(/800\.00/)).toBeInTheDocument();
 
-    // Clicking an 11th seat shows the 10-seat cap warning without selecting it.
     const seatB6 = screen.getByRole('button', { name: 'Asiento B6, disponible' });
     await user.click(seatB6);
     expect(seatB6).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('status')).toHaveTextContent('máximo de 10 asientos');
 
-    // Unauthenticated visitors get a login CTA that preserves the showtime route.
     expect(screen.getByRole('link', { name: 'Inicia sesión para reservar' })).toHaveAttribute(
       'href',
       '/login',

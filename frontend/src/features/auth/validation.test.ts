@@ -33,7 +33,6 @@ describe('auth validation helpers', () => {
     expect(validateRegisterPassword('a'.repeat(72))).toBeNull();
     expect(validateRegisterPassword('a'.repeat(73))).not.toBeNull();
 
-    // 19 emojis = 76 UTF-8 bytes (> 72 bcrypt limit) even though length in code units is smaller.
     const emojiPassword = '🎬'.repeat(19);
     expect(utf8ByteLength(emojiPassword)).toBe(76);
     expect(validateRegisterPassword(emojiPassword)).not.toBeNull();

@@ -37,7 +37,6 @@ export default function ShowtimeSeatsPage() {
     movieQuery.data ? `Asientos — ${movieQuery.data.title}` : 'Selección de asientos',
   );
 
-  // Derive only seats that are still available in the latest query snapshot.
   const selectedSeats = useMemo<Seat[]>(() => {
     const seats = seatsQuery.data?.seats ?? [];
     if (selectedSeatIds.length === 0 || seats.length === 0) {
@@ -102,7 +101,6 @@ export default function ShowtimeSeatsPage() {
     createMutation.reset();
 
     setSelectedSeatIds((current) => {
-      // Keep only IDs that remain available before checking the 10-seat cap.
       const availableSet = new Set(seats.filter((s) => s.available).map((s) => s.id));
       const cleanCurrent = current.filter((id) => availableSet.has(id));
 

@@ -65,7 +65,6 @@ func (r *ReservationRepo) ListByUser(ctx context.Context, userID int64) ([]domai
 		return out, nil
 	}
 
-	// Fetch all seats for the listed reservations in one batch query (no N+1).
 	seatRows, err := r.pool.Query(ctx, `
 		SELECT rs.reservation_id, se.id, se.row_label, se.number
 		FROM reservation_seats rs
@@ -138,7 +137,7 @@ func (r *ReservationRepo) WithTx(ctx context.Context, fn func(service.Reservatio
 	if err != nil {
 		return fmt.Errorf("begin reservation tx: %w", err)
 	}
-	defer tx.Rollback(ctx) //nolint:errcheck // no-op after Commit
+	defer tx.Rollback(ctx) //nolint:errcheck // no hace nada tras Commit
 
 	if err := fn(&pgReservationTx{tx: tx}); err != nil {
 		return err

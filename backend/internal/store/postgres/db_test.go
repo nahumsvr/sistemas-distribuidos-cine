@@ -7,9 +7,6 @@ import (
 	"time"
 )
 
-// Integration test: needs a throwaway database.
-//
-//	TEST_DATABASE_URL=postgres://cine:test@localhost:5433/cine?sslmode=disable go test ./internal/store/...
 func testDatabaseURL(t *testing.T) string {
 	t.Helper()
 	url := os.Getenv("TEST_DATABASE_URL")

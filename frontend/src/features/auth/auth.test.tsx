@@ -77,7 +77,6 @@ describe('Auth feature flows', () => {
     expect(emailInput).toHaveAttribute('autocomplete', 'username');
     expect(passwordInput).toHaveAttribute('autocomplete', 'current-password');
 
-    // Show/hide password toggle works accessibly.
     const toggleBtn = screen.getByRole('button', { name: 'Mostrar contraseña' });
     expect(passwordInput).toHaveAttribute('type', 'password');
     await user.click(toggleBtn);
@@ -120,10 +119,8 @@ describe('Auth feature flows', () => {
     renderApp('/login');
     await screen.findByRole('heading', { level: 1, name: 'Iniciar sesión' });
 
-    // No validation errors before interaction.
     expect(screen.queryByText(/Error:/)).not.toBeInTheDocument();
 
-    // Empty submit focuses the email field and shows field errors.
     await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
     const emailInput = screen.getByLabelText('Correo electrónico');
     expect(emailInput).toHaveFocus();

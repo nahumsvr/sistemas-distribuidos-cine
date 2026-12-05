@@ -70,13 +70,11 @@ func TestReservations_LifecycleAndJSONShape(t *testing.T) {
 	tok1 := issueTokenFor(t, d, 1)
 	tok2 := issueTokenFor(t, d, 2)
 
-	// Empty list is [] never null.
 	empty := request(t, h, "GET", "/api/reservations", "", bearer(tok1))
 	if empty.Code != http.StatusOK || strings.TrimSpace(empty.Body.String()) != "[]" {
 		t.Fatalf("empty list: %d %s", empty.Code, empty.Body)
 	}
 
-	// Create reservation.
 	created := request(t, h, "POST", "/api/reservations", `{"showtimeId":7,"seatIds":[3,1]}`, bearer(tok1))
 	if created.Code != http.StatusCreated {
 		t.Fatalf("POST status = %d, body %s", created.Code, created.Body)
@@ -110,7 +108,6 @@ func TestReservations_LifecycleAndJSONShape(t *testing.T) {
 
 	resPath := fmt.Sprintf("/api/reservations/%d", got.ID)
 
-	// List & Get for owner.
 	list := request(t, h, "GET", "/api/reservations", "", bearer(tok1))
 	if list.Code != http.StatusOK || !strings.Contains(list.Body.String(), `"movieTitle":"Dune"`) {
 		t.Fatalf("GET list: %d %s", list.Code, list.Body)
@@ -120,7 +117,6 @@ func TestReservations_LifecycleAndJSONShape(t *testing.T) {
 		t.Fatalf("GET detail: %d %s", detail.Code, detail.Body)
 	}
 
-	// Ownership isolation: user 2 cannot view, modify or cancel user 1's reservation.
 	for _, tc := range []struct{ method, body string }{
 		{"GET", ""},
 		{"PUT", `{"seatIds":[4]}`},
@@ -135,13 +131,11 @@ func TestReservations_LifecycleAndJSONShape(t *testing.T) {
 		t.Errorf("other user list must be empty, got %s", rec.Body)
 	}
 
-	// Modify seats.
 	upd := request(t, h, "PUT", resPath, `{"seatIds":[4,5]}`, bearer(tok1))
 	if upd.Code != http.StatusOK || !strings.Contains(upd.Body.String(), `"number":5`) {
 		t.Fatalf("PUT: %d %s", upd.Code, upd.Body)
 	}
 
-	// Cancel returns 204 with no body, preserves cancelled record with seats: [], and frees seats.
 	del := request(t, h, "DELETE", resPath, "", bearer(tok1))
 	if del.Code != http.StatusNoContent || del.Body.Len() != 0 {
 		t.Fatalf("DELETE: status %d body %q, want 204 empty", del.Code, del.Body.String())
@@ -153,7 +147,6 @@ func TestReservations_LifecycleAndJSONShape(t *testing.T) {
 		!strings.Contains(afterCancel.Body.String(), `"totalCents":0`) {
 		t.Fatalf("GET after cancel: %d %s", afterCancel.Code, afterCancel.Body)
 	}
-	// User 2 can now book seats 4 and 5.
 	rebook := request(t, h, "POST", "/api/reservations", `{"showtimeId":7,"seatIds":[4,5]}`, bearer(tok2))
 	if rebook.Code != http.StatusCreated {
 		t.Fatalf("rebook after cancel: %d %s", rebook.Code, rebook.Body)
@@ -166,7 +159,6 @@ func TestReservations_ErrorMappingAndValidation(t *testing.T) {
 	tok1 := issueTokenFor(t, d, 1)
 	tok2 := issueTokenFor(t, d, 2)
 
-	// Seat already taken -> 409 SEAT_TAKEN.
 	first := request(t, h, "POST", "/api/reservations", `{"showtimeId":7,"seatIds":[1,2]}`, bearer(tok1))
 	if first.Code != http.StatusCreated {
 		t.Fatalf("setup create: %d %s", first.Code, first.Body)
@@ -176,13 +168,11 @@ func TestReservations_ErrorMappingAndValidation(t *testing.T) {
 		t.Fatalf("double booking: got %d %s, want 409 SEAT_TAKEN", dup.Code, dup.Body)
 	}
 
-	// Past showtime -> 422 SHOWTIME_STARTED.
 	started := request(t, h, "POST", "/api/reservations", `{"showtimeId":8,"seatIds":[1]}`, bearer(tok1))
 	if started.Code != http.StatusUnprocessableEntity || decodeError(t, started).Error.Code != "SHOWTIME_STARTED" {
 		t.Fatalf("started showtime: got %d %s, want 422 SHOWTIME_STARTED", started.Code, started.Body)
 	}
 
-	// Bad path IDs -> 400 VALIDATION_ERROR.
 	for _, id := range []string{"abc", "0", "-1"} {
 		for _, method := range []string{"GET", "PUT", "DELETE"} {
 			body := ""
@@ -196,13 +186,11 @@ func TestReservations_ErrorMappingAndValidation(t *testing.T) {
 		}
 	}
 
-	// Unknown JSON field -> 400 VALIDATION_ERROR.
 	unknownField := request(t, h, "POST", "/api/reservations", `{"showtimeId":7,"seatIds":[3],"userId":999}`, bearer(tok1))
 	if unknownField.Code != http.StatusBadRequest || decodeError(t, unknownField).Error.Code != "VALIDATION_ERROR" {
 		t.Fatalf("unknown field: got %d %s, want 400 VALIDATION_ERROR", unknownField.Code, unknownField.Body)
 	}
 
-	// Missing/non-JSON Content-Type -> 415 UNSUPPORTED_MEDIA_TYPE.
 	badCT := request(t, h, "POST", "/api/reservations", `{"showtimeId":7,"seatIds":[3]}`, map[string]string{
 		"Authorization": "Bearer " + tok1,
 		"Content-Type":  "text/plain",

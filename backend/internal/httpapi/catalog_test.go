@@ -36,7 +36,7 @@ func TestCatalog_ListMovies_IsPublicAndCamelCase(t *testing.T) {
 	h, d := newTestRouter(t)
 	seedCatalog(d)
 
-	rec := get(h, "/api/movies") // no Authorization header
+	rec := get(h, "/api/movies")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, body %s", rec.Code, rec.Body)
 	}
@@ -150,7 +150,6 @@ func TestCatalog_ShowtimeSeats_NotFoundAndBadID(t *testing.T) {
 	}
 }
 
-// Catalog routes are read-only: writes belong to the admin API (T6).
 func TestCatalog_WriteMethodsAreNotRouted(t *testing.T) {
 	h, _ := newTestRouter(t)
 	rec := httptest.NewRecorder()

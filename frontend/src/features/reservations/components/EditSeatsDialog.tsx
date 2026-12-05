@@ -49,7 +49,6 @@ function EditSeatsContent({ reservation, onSuccess, onClose }: EditSeatsContentP
   const [selectedSeatIds, setSelectedSeatIds] = useState<number[]>(initialSeatIds);
   const [limitWarning, setLimitWarning] = useState(false);
 
-  // Treat the user's currently reserved seats as available so they can keep or swap them.
   const mergedSeats = useMemo<Seat[]>(() => {
     const rawSeats = seatsQuery.data?.seats ?? [];
     return rawSeats.map((seat) =>

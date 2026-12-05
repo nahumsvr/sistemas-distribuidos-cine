@@ -31,7 +31,6 @@ type testDeps struct {
 	admin        *memAdmin
 }
 
-// memCatalog is an in-memory service.CatalogRepository. Tests fill it in.
 type memCatalog struct {
 	movies    []domain.Movie
 	showtimes []domain.Showtime
@@ -72,8 +71,6 @@ func (m *memCatalog) SeatsWithAvailability(_ context.Context, id int64) ([]domai
 	return m.seats[id], nil
 }
 
-// newTestRouterFull wires the real router, service and token code with an
-// in-memory user store, so tests exercise the public HTTP interface.
 func newTestRouterFull(t *testing.T, db Pinger, rl RateLimit) (http.Handler, testDeps) {
 	t.Helper()
 	users := &memUsers{byID: map[int64]domain.User{}}
@@ -95,7 +92,6 @@ func newTestRouterFull(t *testing.T, db Pinger, rl RateLimit) (http.Handler, tes
 	return h, testDeps{tokens: tokens, users: users, catalog: catalog, reservations: reservations, admin: admin}
 }
 
-// generous keeps the limiter out of the way in tests that are not about it.
 var generous = RateLimit{Every: time.Millisecond, Burst: 1000}
 
 func newTestRouter(t *testing.T) (http.Handler, testDeps) {

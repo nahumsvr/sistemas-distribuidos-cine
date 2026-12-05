@@ -31,14 +31,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     locationRef.current = location;
   }, [location]);
 
-  // Clear the logout transition flag once navigation to the public landing route commits.
   useEffect(() => {
     if (isLoggingOut && location.pathname === '/') {
       setIsLoggingOut(false);
     }
   }, [isLoggingOut, location.pathname]);
 
-  // Stay in sync with tokenStorage mutations in this tab and cross-tab localStorage updates.
   useEffect(() => {
     const unsubscribe = tokenStorage.subscribe((nextToken) => {
       setToken(nextToken);
@@ -62,7 +60,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, [queryClient]);
 
-  // Register global 401 handler on apiClient: token is already cleared by client.ts.
   useEffect(() => {
     setUnauthorizedHandler(() => {
       queryClient.clear();

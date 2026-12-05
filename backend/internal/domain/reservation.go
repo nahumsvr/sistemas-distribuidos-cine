@@ -17,7 +17,6 @@ var (
 	ErrShowtimeStarted = errors.New("showtime has already started")
 )
 
-// ReservationShowtime is the showtime summary embedded in a Reservation.
 type ReservationShowtime struct {
 	ID           int64
 	AuditoriumID int64
@@ -26,7 +25,6 @@ type ReservationShowtime struct {
 	PriceCents   int
 }
 
-// ReservedSeat is a physical seat assigned to a reservation.
 type ReservedSeat struct {
 	ID     int64
 	Row    string

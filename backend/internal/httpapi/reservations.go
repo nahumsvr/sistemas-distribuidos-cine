@@ -40,7 +40,7 @@ type reservationJSON struct {
 }
 
 func toReservationJSON(r domain.Reservation) reservationJSON {
-	seats := make([]reservedSeatJSON, 0, len(r.Seats)) // non-nil: "[]", never "null"
+	seats := make([]reservedSeatJSON, 0, len(r.Seats)) // no nulo: "[]", nunca "null"
 	for _, s := range r.Seats {
 		seats = append(seats, reservedSeatJSON{ID: s.ID, Row: s.Row, Number: s.Number})
 	}
@@ -66,7 +66,7 @@ func listReservationsHandler(svc ReservationService, logger *slog.Logger) http.H
 			writeServiceError(w, logger, err)
 			return
 		}
-		out := make([]reservationJSON, 0, len(list)) // non-nil: "[]", never "null"
+		out := make([]reservationJSON, 0, len(list)) // no nulo: "[]", nunca "null"
 		for _, res := range list {
 			out = append(out, toReservationJSON(res))
 		}

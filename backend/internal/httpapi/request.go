@@ -13,12 +13,7 @@ import (
 
 const maxBodyBytes = 1 << 20 // 1 MB
 
-// decodeJSON reads exactly one JSON object into dst, rejecting unknown fields
-// (so clients cannot sneak in e.g. "role") and bodies over 1 MB. On failure it
-// writes the error response and returns false.
 func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
-	// Requiring application/json forces browsers to send a CORS preflight, so
-	// other origins cannot submit these requests as "simple" form posts.
 	if mt, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || mt != "application/json" {
 		writeError(w, http.StatusUnsupportedMediaType, "UNSUPPORTED_MEDIA_TYPE", "Content-Type must be application/json")
 		return false
@@ -44,8 +39,6 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
 	return false
 }
 
-// writeServiceError maps business errors to HTTP. Anything unexpected is
-// logged with details and answered with a generic 500.
 func writeServiceError(w http.ResponseWriter, logger *slog.Logger, err error) {
 	var ve *domain.ValidationError
 	switch {

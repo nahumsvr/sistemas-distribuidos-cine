@@ -50,7 +50,7 @@ export function getAuthErrorMessage(error: unknown, mode: 'login' | 'register'):
 }
 
 /**
- * Accepts only same-origin relative paths (rejecting protocol-relative URLs like //evil.com).
+ * Acepta solo rutas relativas del mismo origen (rechaza URLs como //evil.com).
  */
 export function getSafeRedirectPath(from: unknown): string {
   if (typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')) {

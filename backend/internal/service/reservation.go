@@ -10,17 +10,12 @@ import (
 
 const maxSeatsPerReservation = 10
 
-// ReservationRepository persists reservations and runs multi-step writes inside
-// an atomic database transaction.
 type ReservationRepository interface {
 	ListByUser(ctx context.Context, userID int64) ([]domain.Reservation, error)
 	FindByID(ctx context.Context, id int64) (domain.Reservation, error)
 	WithTx(ctx context.Context, fn func(tx ReservationTx) error) error
 }
 
-// ReservationTx is the transactional surface used by ReservationService so
-// business rules stay in the service layer while PostgreSQL enforces atomicity
-// and the anti-double-booking UNIQUE constraint.
 type ReservationTx interface {
 	FindShowtime(ctx context.Context, id int64) (domain.ReservationShowtime, error)
 	FindSeatsInAuditorium(ctx context.Context, auditoriumID int64, seatIDs []int64) ([]domain.ReservedSeat, error)
@@ -48,8 +43,6 @@ func (s *ReservationService) List(ctx context.Context, userID int64) ([]domain.R
 	return s.repo.ListByUser(ctx, userID)
 }
 
-// Get returns a reservation only if it belongs to userID; another user's
-// reservation is reported as ErrNotFound so existence is never leaked.
 func (s *ReservationService) Get(ctx context.Context, userID, reservationID int64) (domain.Reservation, error) {
 	res, err := s.repo.FindByID(ctx, reservationID)
 	if err != nil {

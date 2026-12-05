@@ -1,4 +1,4 @@
-// Package auth issues and validates the JWT access tokens (see ADR-001).
+// Paquete auth emite y valida los JWT de acceso (ver ADR-001).
 package auth
 
 import (
@@ -15,7 +15,6 @@ const issuer = "cine-api"
 
 var ErrInvalidToken = errors.New("invalid token")
 
-// Claims is what the rest of the app needs to know about the caller.
 type Claims struct {
 	UserID int64
 	Role   domain.Role
@@ -36,7 +35,6 @@ func NewTokens(secret []byte, ttl time.Duration) *Tokens {
 	return &Tokens{secret: secret, ttl: ttl, now: time.Now}
 }
 
-// Issue signs an HS256 token with the user's id (sub), role and expiration.
 func (t *Tokens) Issue(u domain.User) (string, error) {
 	now := t.now()
 	c := claims{
@@ -51,8 +49,8 @@ func (t *Tokens) Issue(u domain.User) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString(t.secret)
 }
 
-// Parse validates signature, algorithm (HS256 only: blocks "none" and
-// algorithm-confusion attacks), issuer and expiration, then the claims shape.
+// Parse valida firma, algoritmo (solo HS256: bloquea "none" y ataques de
+// confusión de algoritmo), issuer y expiración, y luego la forma de los claims.
 func (t *Tokens) Parse(token string) (Claims, error) {
 	var c claims
 	_, err := jwt.ParseWithClaims(token, &c,

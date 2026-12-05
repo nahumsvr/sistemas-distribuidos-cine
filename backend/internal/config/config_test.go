@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const validSecret = "0123456789abcdef0123456789abcdef" // 32 bytes
+const validSecret = "0123456789abcdef0123456789abcdef"
 
 func env(m map[string]string) func(string) string {
 	return func(k string) string { return m[k] }

@@ -1,6 +1,6 @@
 # Manual de uso
 
-> Agrega capturas de pantalla en `docs/img/` cuando la interfaz esté terminada (tarea T13).
+> Agrega capturas de pantalla en `docs/img/` cuando la interfaz esté terminada.
 
 ## Roles
 

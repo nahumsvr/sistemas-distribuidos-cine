@@ -1,8 +1,8 @@
-// Command api starts the cinema reservation HTTP API.
+// Comando api: inicia la API HTTP de reservas de cine.
 //
-//	api              start the server (migrates the database first)
-//	api healthcheck  exit 0 if the local server is healthy (used by Docker,
-//	                 since the distroless image has no curl or shell)
+//	api              inicia el servidor (migra la base de datos antes)
+//	api healthcheck  termina con 0 si el servidor local está sano (lo usa Docker,
+//	                 porque la imagen distroless no trae curl ni shell)
 package main
 
 import (
@@ -23,7 +23,7 @@ import (
 	"proyecto-cine/backend/internal/store/postgres"
 )
 
-// bcryptCost 12 takes ~250 ms per hash: slow for attackers, fine for users.
+// bcryptCost 12 tarda ~250 ms por hash: lento para atacantes, aceptable para usuarios.
 const bcryptCost = 12
 
 func main() {
@@ -44,7 +44,6 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 
-	// Cancelled on SIGINT/SIGTERM (Ctrl+C or `docker compose down`).
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 

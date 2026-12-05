@@ -1,5 +1,3 @@
-// Package postgres holds the PostgreSQL adapters: connection, migrations and
-// repositories. Every query is parameterized; no SQL is built by concatenation.
 package postgres
 
 import (
@@ -14,11 +12,9 @@ import (
 	"proyecto-cine/backend/internal/migrations"
 )
 
-// Connect creates a connection pool and verifies the database answers.
 func Connect(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
 	cfg, err := pgxpool.ParseConfig(databaseURL)
 	if err != nil {
-		// pgx errors may echo the URL (and its password); keep the message generic.
 		return nil, fmt.Errorf("parse database url: invalid format")
 	}
 	cfg.MaxConns = 10
@@ -35,8 +31,6 @@ func Connect(ctx context.Context, databaseURL string) (*pgxpool.Pool, error) {
 	return pool, nil
 }
 
-// Migrate applies every pending embedded migration. It is safe to run on each
-// startup: goose records applied versions in goose_db_version.
 func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	db := stdlib.OpenDBFromPool(pool)
 	defer db.Close()

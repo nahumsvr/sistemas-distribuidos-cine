@@ -12,7 +12,6 @@ import (
 	"proyecto-cine/backend/internal/domain"
 )
 
-// memUsers is an in-memory UserRepository for tests.
 type memUsers struct {
 	mu     sync.Mutex
 	nextID int64

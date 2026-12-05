@@ -11,7 +11,6 @@ type Movie struct {
 	PosterURL   string
 }
 
-// Showtime is one screening of a movie in an auditorium.
 type Showtime struct {
 	ID           int64
 	MovieID      int64
@@ -21,7 +20,6 @@ type Showtime struct {
 	PriceCents   int
 }
 
-// Seat is a physical seat plus whether it is free for one specific showtime.
 type Seat struct {
 	ID        int64
 	Row       string

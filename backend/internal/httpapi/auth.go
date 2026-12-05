@@ -23,7 +23,6 @@ type TokenParser interface {
 	Parse(token string) (auth.Claims, error)
 }
 
-// userJSON is the public view of a user: never includes the password hash.
 type userJSON struct {
 	ID        int64       `json:"id"`
 	Name      string      `json:"name"`
@@ -83,7 +82,6 @@ func meHandler(svc AuthService, logger *slog.Logger) http.HandlerFunc {
 		claims, _ := ClaimsFrom(r.Context())
 		user, err := svc.Me(r.Context(), claims.UserID)
 		if errors.Is(err, domain.ErrNotFound) {
-			// Valid token but the account no longer exists.
 			unauthorized(w)
 			return
 		}
@@ -97,7 +95,6 @@ func meHandler(svc AuthService, logger *slog.Logger) http.HandlerFunc {
 
 type claimsKey struct{}
 
-// ClaimsFrom returns the authenticated caller set by RequireAuth.
 func ClaimsFrom(ctx context.Context) (auth.Claims, bool) {
 	c, ok := ctx.Value(claimsKey{}).(auth.Claims)
 	return c, ok
@@ -108,8 +105,6 @@ func unauthorized(w http.ResponseWriter) {
 	writeError(w, http.StatusUnauthorized, "UNAUTHORIZED", "Missing, invalid or expired token")
 }
 
-// RequireAuth accepts only "Authorization: Bearer <valid JWT>" (the scheme is
-// case-insensitive, RFC 7235) and stores the caller's claims in the context.
 func RequireAuth(tokens TokenParser) func(http.HandlerFunc) http.HandlerFunc {
 	return func(next http.HandlerFunc) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
@@ -128,7 +123,6 @@ func RequireAuth(tokens TokenParser) func(http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-// RequireRole restricts an authenticated route to callers with the given role.
 func RequireRole(role domain.Role) func(http.HandlerFunc) http.HandlerFunc {
 	return func(next http.HandlerFunc) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {

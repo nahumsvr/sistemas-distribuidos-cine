@@ -69,7 +69,6 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
         payload.error?.message ?? (response.statusText || `HTTP ${response.status}`);
       return new ApiError(response.status, code, message, retryAfterSeconds);
     } catch {
-      // Fall through to generic HTTP error when JSON is malformed.
     }
   }
 
@@ -158,10 +157,6 @@ const DEFAULT_API_URL = 'http://localhost:8080/api';
 
 let unauthorizedCallback: (() => void) | null = null;
 
-/**
- * Registers a callback invoked after the stored token is cleared on HTTP 401.
- * Allows the auth feature (T8) to redirect to /login without coupling client.ts to the router.
- */
 export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedCallback = handler;
 }

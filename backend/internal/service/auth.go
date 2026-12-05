@@ -1,5 +1,3 @@
-// Package service contains the business rules. It depends on small interfaces
-// (ports), never on concrete databases or HTTP.
 package service
 
 import (
@@ -43,8 +41,6 @@ type AuthService struct {
 	dummyHash []byte
 }
 
-// NewAuthService uses bcrypt with the given cost (12 in production; tests use
-// bcrypt.MinCost to stay fast).
 func NewAuthService(users UserRepository, tokens TokenIssuer, cost int) *AuthService {
 	dummy, err := bcrypt.GenerateFromPassword([]byte("timing-equalizer"), cost)
 	if err != nil {
@@ -66,7 +62,6 @@ func (s *AuthService) Register(ctx context.Context, in RegisterInput) (AuthResul
 		return AuthResult{}, fmt.Errorf("hash password: %w", err)
 	}
 
-	// Role is fixed here: nobody can register as admin through the API.
 	user, err := s.users.Create(ctx, domain.User{
 		Name:         name,
 		Email:        email,
@@ -79,9 +74,6 @@ func (s *AuthService) Register(ctx context.Context, in RegisterInput) (AuthResul
 	return s.withToken(user)
 }
 
-// Login returns ErrInvalidCredentials for both an unknown email and a wrong
-// password, and spends the same bcrypt time in both cases, so attackers cannot
-// tell which emails are registered.
 func (s *AuthService) Login(ctx context.Context, email, password string) (AuthResult, error) {
 	user, err := s.users.FindByEmail(ctx, normalizeEmail(email))
 	if errors.Is(err, domain.ErrNotFound) {
@@ -119,7 +111,6 @@ func validateRegistration(name, email, password string) error {
 	if addr, err := mail.ParseAddress(email); err != nil || addr.Address != email || len(email) > 254 {
 		problems = append(problems, "email is not valid")
 	}
-	// bcrypt only uses the first 72 bytes; reject longer passwords explicitly.
 	if len(password) < 8 || len(password) > 72 {
 		problems = append(problems, "password must have between 8 and 72 bytes")
 	}

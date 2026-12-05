@@ -65,13 +65,11 @@ func TestAdmin_MoviesAndShowtimesLifecycle(t *testing.T) {
 	seedAdmin(d)
 	adminTok := issueRoleToken(t, d, 1, domain.RoleAdmin)
 
-	// List auditoriums.
 	audRec := request(t, h, "GET", "/api/admin/auditoriums", "", bearer(adminTok))
 	if audRec.Code != http.StatusOK || !strings.Contains(audRec.Body.String(), `"Sala 1"`) {
 		t.Fatalf("GET auditoriums: %d %s", audRec.Code, audRec.Body)
 	}
 
-	// Create movie.
 	createMov := request(t, h, "POST", "/api/admin/movies",
 		`{"title":"Arrival","synopsis":"Time.","durationMin":116,"rating":"B","posterUrl":"https://cdn.example/a.jpg"}`,
 		bearer(adminTok))
@@ -87,7 +85,6 @@ func TestAdmin_MoviesAndShowtimesLifecycle(t *testing.T) {
 		t.Fatalf("unexpected movie: %s", createMov.Body)
 	}
 
-	// Update movie.
 	updMov := request(t, h, "PUT", fmt.Sprintf("/api/admin/movies/%d", mv.ID),
 		`{"title":"Arrival (Director Cut)","synopsis":"More time.","durationMin":120,"rating":"B","posterUrl":""}`,
 		bearer(adminTok))
@@ -95,7 +92,6 @@ func TestAdmin_MoviesAndShowtimesLifecycle(t *testing.T) {
 		t.Fatalf("PUT movie: %d %s", updMov.Code, updMov.Body)
 	}
 
-	// Create showtime.
 	future := time.Now().Add(48 * time.Hour).UTC().Truncate(time.Second).Format(time.RFC3339)
 	createSt := request(t, h, "POST", "/api/admin/showtimes",
 		fmt.Sprintf(`{"movieId":%d,"auditoriumId":1,"startsAt":%q,"priceCents":8500}`, mv.ID, future),
@@ -113,7 +109,6 @@ func TestAdmin_MoviesAndShowtimesLifecycle(t *testing.T) {
 		t.Fatalf("unexpected showtime: %s", createSt.Body)
 	}
 
-	// Active reservation blocks delete of both showtime and movie -> 409 HAS_ACTIVE_RESERVATIONS.
 	d.admin.activeShowtime[st.ID] = true
 	delBusySt := request(t, h, "DELETE", fmt.Sprintf("/api/admin/showtimes/%d", st.ID), "", bearer(adminTok))
 	if delBusySt.Code != http.StatusConflict || decodeError(t, delBusySt).Error.Code != "HAS_ACTIVE_RESERVATIONS" {
@@ -124,7 +119,6 @@ func TestAdmin_MoviesAndShowtimesLifecycle(t *testing.T) {
 		t.Fatalf("DELETE busy movie: got %d %s, want 409 HAS_ACTIVE_RESERVATIONS", delBusyMov.Code, delBusyMov.Body)
 	}
 
-	// Changing auditorium while active reservations exist -> 409 HAS_ACTIVE_RESERVATIONS.
 	moveBusy := request(t, h, "PUT", fmt.Sprintf("/api/admin/showtimes/%d", st.ID),
 		fmt.Sprintf(`{"movieId":%d,"auditoriumId":2,"startsAt":%q,"priceCents":9000}`, mv.ID, future),
 		bearer(adminTok))
@@ -132,7 +126,6 @@ func TestAdmin_MoviesAndShowtimesLifecycle(t *testing.T) {
 		t.Fatalf("PUT busy showtime auditorium: got %d %s, want 409 HAS_ACTIVE_RESERVATIONS", moveBusy.Code, moveBusy.Body)
 	}
 
-	// Once reservations are no longer active, update & deletes succeed.
 	d.admin.activeShowtime[st.ID] = false
 	updSt := request(t, h, "PUT", fmt.Sprintf("/api/admin/showtimes/%d", st.ID),
 		fmt.Sprintf(`{"movieId":%d,"auditoriumId":2,"startsAt":%q,"priceCents":9000}`, mv.ID, future),
@@ -156,7 +149,6 @@ func TestAdmin_ValidationAndErrorHygiene(t *testing.T) {
 	seedAdmin(d)
 	adminTok := issueRoleToken(t, d, 1, domain.RoleAdmin)
 
-	// Bad path IDs -> 400 VALIDATION_ERROR.
 	for _, path := range []string{"/api/admin/movies/0", "/api/admin/movies/abc", "/api/admin/showtimes/-1"} {
 		rec := request(t, h, "DELETE", path, "", bearer(adminTok))
 		if rec.Code != http.StatusBadRequest || decodeError(t, rec).Error.Code != "VALIDATION_ERROR" {
@@ -164,13 +156,11 @@ func TestAdmin_ValidationAndErrorHygiene(t *testing.T) {
 		}
 	}
 
-	// Unknown JSON field -> 400 VALIDATION_ERROR.
 	unknown := request(t, h, "POST", "/api/admin/movies", `{"title":"X","durationMin":90,"extra":true}`, bearer(adminTok))
 	if unknown.Code != http.StatusBadRequest || decodeError(t, unknown).Error.Code != "VALIDATION_ERROR" {
 		t.Fatalf("unknown field: %d %s", unknown.Code, unknown.Body)
 	}
 
-	// Non-JSON Content-Type -> 415 UNSUPPORTED_MEDIA_TYPE.
 	badCT := request(t, h, "POST", "/api/admin/movies", `{"title":"X","durationMin":90}`, map[string]string{
 		"Authorization": "Bearer " + adminTok,
 		"Content-Type":  "text/plain",
@@ -179,7 +169,6 @@ func TestAdmin_ValidationAndErrorHygiene(t *testing.T) {
 		t.Fatalf("bad content-type: %d %s", badCT.Code, badCT.Body)
 	}
 
-	// Missing resource -> 404 NOT_FOUND.
 	missing := request(t, h, "DELETE", "/api/admin/movies/999", "", bearer(adminTok))
 	if missing.Code != http.StatusNotFound || decodeError(t, missing).Error.Code != "NOT_FOUND" {
 		t.Fatalf("missing movie: %d %s", missing.Code, missing.Body)

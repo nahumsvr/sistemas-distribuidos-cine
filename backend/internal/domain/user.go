@@ -1,5 +1,3 @@
-// Package domain holds the core entities and business errors. It has no
-// dependencies on HTTP, SQL or any framework.
 package domain
 
 import (
@@ -31,7 +29,6 @@ var (
 	ErrInvalidCredentials = errors.New("invalid email or password")
 )
 
-// ValidationError carries a message that is safe to show to the client.
 type ValidationError struct{ Message string }
 
 func (e *ValidationError) Error() string { return e.Message }
