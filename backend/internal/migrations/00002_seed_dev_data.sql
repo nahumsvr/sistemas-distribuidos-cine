@@ -22,10 +22,10 @@ CROSS JOIN LATERAL generate_series(1, a.rows) AS r
 CROSS JOIN LATERAL generate_series(1, a.cols) AS c;
 
 INSERT INTO movies (title, synopsis, duration_min, rating, poster_url) VALUES
-    ('Dune: Part Two', 'Paul Atreides unites with the Fremen to seek revenge.', 166, 'B', ''),
-    ('Inside Out 2', 'Riley''s mind makes room for new emotions.', 96, 'A', ''),
-    ('Interstellar', 'A team travels through a wormhole in search of a new home.', 169, 'B', ''),
-    ('Coco', 'Miguel journeys to the Land of the Dead.', 105, 'A', '');
+    ('Dune: Parte dos', 'Paul Atreides se une a los Fremen para vengarse.', 166, 'B', ''),
+    ('Intensamente 2', 'La mente de Riley hace espacio para nuevas emociones.', 96, 'A', ''),
+    ('Interestelar', 'Un equipo viaja a través de un agujero de gusano en busca de un nuevo hogar.', 169, 'B', ''),
+    ('Coco', 'Miguel emprende un viaje a la Tierra de los Muertos.', 105, 'A', '');
 
 -- Two showtimes per movie per day for the next 7 days, without overlaps:
 -- movies 1-2 (by insertion order) play in Sala 1, movies 3-4 in Sala 2;
